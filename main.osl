@@ -1,0 +1,5 @@
+import "github.com/RoturTW/notes/go"
+
+def main() (
+    fs := originfskit.NewFileSystem()
+)

@@ -1,0 +1,10 @@
+def requireAuth(*gin.Context c) (
+    string token = c.Query("auth")
+    if token == "" (
+        c.JSON(401, { ok: false, error: "missing auth token" })
+        return
+    )
+
+    c.Set("auth", token)
+    c.Next()
+)

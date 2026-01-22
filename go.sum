@@ -1,2 +1,6 @@
-github.com/RoturTW/originFSKit v0.0.0-20260122162615-f35688061f8e h1:H2yPWDnDjYUeKzmaj516Jj26W/FtJbX06WSusPMDrbg=
-github.com/RoturTW/originFSKit v0.0.0-20260122162615-f35688061f8e/go.mod h1:AHVFsl5cRga+NdJUJPKs91RQFb2x51BXsWq3aVewfEc=
+github.com/RoturTW/originFSKit/go v0.0.0-20260122164509-057e0f2cef2d h1:57k4rifPDbJ1qq131ztrCIcadJppCmbtXSian3qyrBo=
+github.com/RoturTW/originFSKit/go v0.0.0-20260122164509-057e0f2cef2d/go.mod h1:F1vh8VptWf1rvdQikJeq+aX4QNLsDwZGB9nyaMT6/NY=
+github.com/RoturTW/originFSKit/go v0.0.0-20260122165937-efb8036789fd h1:kAXDAKf8PkvreVwCF/6bJnu834NRd6IZll2iyGG11rc=
+github.com/RoturTW/originFSKit/go v0.0.0-20260122165937-efb8036789fd/go.mod h1:F1vh8VptWf1rvdQikJeq+aX4QNLsDwZGB9nyaMT6/NY=
+github.com/RoturTW/originFSKit/go v0.0.0-20260122170615-5fe7206faed4 h1:n4Tia6KI3PcwMOUgHHuvWIIQC4DxEvxxM7xL8B8GOzg=
+github.com/RoturTW/originFSKit/go v0.0.0-20260122170615-5fe7206faed4/go.mod h1:F1vh8VptWf1rvdQikJeq+aX4QNLsDwZGB9nyaMT6/NY=

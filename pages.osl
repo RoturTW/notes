@@ -1,0 +1,3 @@
+def health(*gin.Context c) (
+    c.JSON(200, { ok: true })
+)

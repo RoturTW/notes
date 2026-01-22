@@ -1,5 +1,15 @@
-import "github.com/RoturTW/notes/go"
+
+import "./middleware.osl"
+import "./pages.osl"
+
+import "github.com/gin-gonic/gin"
+import "github.com/RoturTW/originFSKit/go"
 
 def main() (
-    fs := originfskit.NewFileSystem()
+    
+    r := gin.Default()
+
+    r.Use(requireAuth)
+
+    r.GET("/health", health)
 )

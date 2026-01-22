@@ -1,5 +1,7 @@
 module notes
 
-go 1.24.1
+go 1.24.5
 
-require github.com/RoturTW/originFSKit v0.0.0-20260122162615-f35688061f8e // indirect
+toolchain go1.24.12
+
+require github.com/RoturTW/originFSKit/go v0.0.0-20260122170615-5fe7206faed4 // indirect

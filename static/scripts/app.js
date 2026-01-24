@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeAllTags(allTagsElement);
 
         // Move selected tags to current tags
-        tagsArray.forEach(tagName => {
+        tagsArray.filter(tag => tag && tag.trim() !== '').forEach(tagName => {
             let pill = allTagsElement.querySelector(`[data-tag="${tagName}"]`);
             let pillForCurrentTags;
 
@@ -336,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             // Update global available tags
             if (data.tags) {
-                data.tags.forEach(tag => allAvailableTags.add(tag));
+                data.tags.filter(tag => tag && tag.trim() !== '').forEach(tag => allAvailableTags.add(tag));
             }
             return data.tags || [];
         },
@@ -370,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const tagsEl = document.createElement('div');
             tagsEl.classList.add('note-tags');
             if (tags && tags.length > 0) {
-                tags.forEach(tag => {
+                tags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
                     const tagEl = document.createElement('span');
                     tagEl.classList.add('tag');
                     tagEl.style.setProperty('--tag-color', getTagColor(tag));
@@ -536,7 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
             filterTags.style.display = 'flex';
             noTagsFound.style.display = 'none';
 
-            filteredTags.forEach(tag => {
+            filteredTags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
                 const tagEl = document.createElement('div');
                 tagEl.className = 'filter-tag';
                 tagEl.dataset.tag = tag;
@@ -791,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (tagsEl) {
                             tagsEl.innerHTML = '';
                             if (newTags && newTags.length > 0) {
-                                newTags.forEach(tag => {
+                                newTags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
                                     const tagEl = document.createElement('span');
                                     tagEl.classList.add('tag');
                                     tagEl.style.setProperty('--tag-color', getTagColor(tag));
@@ -807,7 +807,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             // Create tags element if it doesn't exist
                             const newTagsEl = document.createElement('div');
                             newTagsEl.classList.add('note-tags');
-                            newTags.forEach(tag => {
+                            newTags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
                                 const tagEl = document.createElement('span');
                                 tagEl.classList.add('tag');
                                 tagEl.style.setProperty('--tag-color', getTagColor(tag));
@@ -840,8 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const updatedCard = document.querySelector(`.note-card[data-title="${newTitle}"]`);
                         updatedCard.addEventListener('click', newClickHandler);
 
-                        // Re-attach delete button handler
-                        const deleteBtn = updatedCard.querySelector('.action-btn');
+                        const deleteBtn = updatedCard.querySelector('.delete-btn');
                         if (deleteBtn) {
                             deleteBtn.addEventListener('click', async (e) => {
                                 e.stopPropagation();
@@ -854,6 +853,20 @@ document.addEventListener('DOMContentLoaded', () => {
                                         console.error('Error deleting note:', error);
                                         alert('Failed to delete note.');
                                     }
+                                }
+                            });
+                        }
+
+                        const editBtn = updatedCard.querySelector('.edit-btn');
+                        if (editBtn) {
+                            editBtn.addEventListener('click', async (e) => {
+                                e.stopPropagation();
+                                try {
+                                    const noteData = await api.getNoteContent(newTitle);
+                                    modal.show(newTitle, noteData.content, noteData.tags || []);
+                                } catch (error) {
+                                    console.error('Error loading note content:', error);
+                                    modal.show(newTitle, 'Error loading content.', []);
                                 }
                             });
                         }

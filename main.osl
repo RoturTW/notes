@@ -4,6 +4,8 @@ import "errors"
 import "path"
 import "net/url"
 import "context"
+import "crypto/md5"
+import "encoding/hex"
 
 import "./middleware.osl"
 import "./handlers.osl"

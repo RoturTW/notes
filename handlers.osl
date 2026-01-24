@@ -81,6 +81,7 @@ def handleDeleteNote(*gin.Context c) (
         return
     )
     
+    deleteNote(token, title)
     deleteTags(token, title)
 
     c.JSON(200, { ok: true })

@@ -188,7 +188,6 @@ def readAllTags(string token) object (
         return {}
     )
     
-    log parsed.toStr()
     return parsed.assert(object)
 )
 

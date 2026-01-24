@@ -1,0 +1,207 @@
+def handleHealth(*gin.Context c) (
+    c.JSON(200, { ok: true })
+)
+
+def handleLogout(*gin.Context c) (
+    c.SetCookie("auth_token", "", -1, "/", "", false, true)
+    c.Redirect(302, "/")
+)
+
+def handleListNotes(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    c.JSON(200, { notes: listNotes(token) })
+)
+
+def handleGetAllNotesWithContent(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    array notes = listNotes(token)
+    array notesWithContent = []
+
+    for i notes.len (
+        string content = readNote(token, notes[i].toStr())
+        array tags = readTags(token, notes[i].toStr())
+        notesWithContent.append({
+            title: notes[i],
+            content: content,
+            tags: tags
+        })
+    )
+
+    c.JSON(200, { notes: notesWithContent })
+)
+
+def handleCreateNote(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    string title = c.Query("title")
+    string content = c.Query("content")
+    string tagsStr = c.Query("tags")
+
+    if title == "" (
+        c.JSON(400, { ok: false, error: "missing title" })
+        c.Abort()
+        return
+    )
+
+    if content == "" (
+        c.JSON(400, { ok: false, error: "missing content" })
+        c.Abort()
+        return
+    )
+
+    bool ok = writeNote(token, title, content)
+    
+    if !ok (
+        c.JSON(400, { ok: false, error: "invalid title - only letters, numbers, spaces and underscores allowed" })
+        c.Abort()
+        return
+    )
+    
+    if ok and tagsStr != "" (
+        string[] tags = tagsStr.split(",")
+        for i tags.len (
+            tags[i] = tags[i].toStr().strip()
+        )
+        writeTags(token, title, tags)
+    )
+
+    c.JSON(200, { ok: true })
+)
+
+def handleDeleteNote(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    string title = c.Query("title")
+
+    if title == "" (
+        c.JSON(400, { ok: false, error: "missing title" })
+        c.Abort()
+        return
+    )
+    
+    deleteTags(token, title)
+
+    c.JSON(200, { ok: true })
+)
+
+def handleRenameNote(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    string oldTitle = c.Query("oldTitle")
+    string newTitle = c.Query("newTitle")
+
+    if oldTitle == "" (
+        c.JSON(400, { ok: false, error: "missing old title" })
+        c.Abort()
+        return
+    )
+
+    if newTitle == "" (
+        c.JSON(400, { ok: false, error: "missing new title" })
+        c.Abort()
+        return
+    )
+
+    bool ok = renameNote(token, oldTitle, newTitle)
+
+    if !ok (
+        c.JSON(400, { ok: false, error: "invalid title - only letters, numbers, spaces and underscores allowed" })
+        c.Abort()
+        return
+    )
+
+    c.JSON(200, { ok: true })
+)
+
+def handleReadNote(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    string title = c.Query("title")
+
+    if title == "" (
+        c.JSON(400, { ok: false, error: "missing title" })
+        c.Abort()
+        return
+    )
+
+    if !noteExists(token, title) (
+        c.JSON(404, { ok: false, error: "note not found" })
+        c.Abort()
+        return
+    )
+
+    string content = readNote(token, title)
+    
+    if content == "" (
+        c.JSON(400, { ok: false, error: "invalid title - only letters, numbers, spaces and underscores allowed" })
+        c.Abort()
+        return
+    )
+    
+    array tags = readTags(token, title)
+
+    c.JSON(200, { content: content, tags: tags })
+)
+
+def handleUpdateTags(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    string title = c.Query("title")
+    string tagsStr = c.Query("tags")
+
+    if title == "" (
+        c.JSON(400, { ok: false, error: "missing title" })
+        c.Abort()
+        return
+    )
+
+    if !noteExists(token, title) (
+        c.JSON(404, { ok: false, error: "note not found" })
+        c.Abort()
+        return
+    )
+
+    string[] tags = tagsStr.split(",")
+    for i tags.len (
+        tags[i] = tags[i].toStr().trim()
+    )
+
+    bool ok = writeTags(token, title, tags)
+
+    if ok (
+        c.JSON(200, { ok: true })
+    ) else (
+        c.JSON(500, { ok: false, error: "failed to update tags" })
+    )
+)
+
+def handleGetAllTags(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    array tags = getAllTags(token)
+
+    c.JSON(200, { tags: tags })
+)
+
+def handleFilterNotesByTags(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    string tagsStr = c.Query("tags")
+
+    if tagsStr == "" (
+        c.JSON(400, { ok: false, error: "missing tags" })
+        c.Abort()
+        return
+    )
+
+    string[] filterTags = tagsStr.split(",")
+    for i filterTags.len (
+        filterTags[i] = filterTags[i].toStr().trim()
+    )
+
+    array notes = filterNotesByTags(token, filterTags)
+
+    c.JSON(200, { notes: notes })
+)

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cookie Test</title>
+</head>
+<body>
+    <h1>Cookie Test</h1>
+    <div id="cookies"></div>
+    <button onclick="setTestCookie()">Set Test Cookie</button>
+    <button onclick="checkCookies()">Check Cookies</button>
+    
+    <script>
+        function setTestCookie() {
+            document.cookie = "test_token=abc123; path=/; SameSite=Lax";
+            console.log("Set test cookie");
+            checkCookies();
+        }
+        
+        function checkCookies() {
+            document.getElementById('cookies').innerHTML = document.cookie;
+            console.log("All cookies:", document.cookie);
+            
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'auth_token') {
+                    console.log('Found auth_token:', value);
+                }
+            }
+        }
+        
+        checkCookies();
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{{define "nav"}}
+<header class="app-header">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <h1 style="position: absolute;">roturNotes</h1>
+        <nav>
+            <a href="/" class="nav-link {{if eq .ActivePage "notes"}}active{{end}}" style="display: none;">
+                <i data-lucide="file-text"></i>
+                Notes
+            </a>
+            
+            {{if .Authenticated}}
+            <div id="user-menu" class="hidden">
+                <h1>Welcome, <span id="username"></span></h1>
+                <img id="avatar" src="https://avatars.rotur.dev/rotur" alt="rotur avatar" />
+            </div>
+            <button id="logout-btn" class="nav-link logout-btn">
+                <i data-lucide="log-out"></i>
+                Logout
+            </button>
+            {{end}}
+        </nav>
+    </div>
+</header>
+{{end}}

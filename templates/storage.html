@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storage - roturNotes</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css" />
+    <style>
+        .storage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .storage-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-hover) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            background: var(--hover-color);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--bg-elevated);
+            color: var(--accent-blue);
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-hover));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-hover);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.blue {
+            background: rgba(138, 180, 248, 0.1);
+            color: var(--accent-blue);
+        }
+
+        .stat-icon.green {
+            background: rgba(129, 201, 149, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.purple {
+            background: rgba(179, 157, 219, 0.1);
+            color: #b39ddb;
+        }
+
+        .stat-icon.orange {
+            background: rgba(255, 167, 38, 0.1);
+            color: #ffa726;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .stat-change.positive {
+            background: rgba(129, 201, 149, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            background: rgba(242, 139, 130, 0.1);
+            color: var(--danger-color);
+        }
+
+        .storage-details {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .details-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-hover));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .placeholder-text {
+            color: var(--text-tertiary);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .storage-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .stat-card {
+                padding: 1.25rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .storage-details {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+{{template "nav" .}}
+
+    <main class="app-main">
+        <h1 class="storage-title">Storage</h1>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">Total Notes</div>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                </div>
+                <div class="stat-change positive">+0%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">Storage Used</div>
+                    </div>
+                    <div class="stat-icon green">
+                        <i data-lucide="database"></i>
+                    </div>
+                </div>
+                <div class="stat-change positive">+0 MB</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">Average Note Size</div>
+                    </div>
+                    <div class="stat-icon purple">
+                        <i data-lucide="type"></i>
+                    </div>
+                </div>
+                <div class="stat-change negative">-0%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">Last Updated</div>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i data-lucide="clock"></i>
+                    </div>
+                </div>
+                <div class="placeholder-text">Never</div>
+            </div>
+        </div>
+
+        <div class="storage-details">
+            <h2 class="details-header">Storage Details</h2>
+            
+            <div class="detail-item">
+                <span class="detail-label">Total Storage Available</span>
+                <span class="detail-value placeholder-text">-- GB</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Storage Used</span>
+                <span class="detail-value placeholder-text">-- MB</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Storage Available</span>
+                <span class="detail-value placeholder-text">-- GB</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Usage Percentage</span>
+                <span class="detail-value placeholder-text">--%</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="detail-item" style="margin-top: 1rem;">
+                <span class="detail-label">Largest Note</span>
+                <span class="detail-value placeholder-text">--</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Smallest Note</span>
+                <span class="detail-value placeholder-text">--</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Total Characters</span>
+                <span class="detail-value placeholder-text">--</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/scripts/app.js"></script>
+    <script>
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async function() {
+                try {
+                    const response = await fetch('/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        window.location.reload();
+                    }
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

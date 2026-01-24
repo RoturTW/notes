@@ -1,3 +1,41 @@
-def health(*gin.Context c) (
-    c.JSON(200, { ok: true })
+
+def homePage(*gin.Context c) (
+    string token = getCookie(c, "auth_token")
+    array notesData = []
+    
+    if token != "" (
+        array notes = listNotes(token)
+        for i notes.len (
+            string content = readNote(token, notes[i].toStr())
+            array tags = readTags(token, notes[i].toStr())
+            string preview = content
+            if len(preview) > 400 (
+                preview = preview.trim(1, 400) ++ "..."
+            )
+            notesData.append({
+                title: notes[i],
+                content: content,
+                preview: preview,
+                tags: tags
+            })
+        )
+    )
+    
+    c.HTML(200, "index.html", { 
+        ActivePage: "notes",
+        Notes: notesData,
+        Authenticated: token != ""
+    })
+)
+
+def authPage(*gin.Context c) (
+    c.HTML(200, "auth.html", {})
+)
+
+def storagePage(*gin.Context c) (
+    string token = getCookie(c, "auth_token")
+    c.HTML(200, "storage.html", { 
+        ActivePage: "storage",
+        Authenticated: token != ""
+    })
 )

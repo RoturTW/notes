@@ -1,7 +1,8 @@
 def requireAuth(*gin.Context c) (
-    string token = c.Query("auth")
+    string token = getCookie(c, "auth_token")
     if token == "" (
-        c.JSON(401, { ok: false, error: "missing auth token" })
+        c.Redirect(403, "/auth")
+        c.Abort()
         return
     )
 

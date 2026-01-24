@@ -1,15 +1,47 @@
+import "net/http"
+import "sync"
+import "errors"
+import "path"
+import "net/url"
+import "context"
 
 import "./middleware.osl"
+import "./handlers.osl"
+import "./notes.osl"
+import "./utils.osl"
 import "./pages.osl"
 
+import "./originFSKit.go"
+
 import "github.com/gin-gonic/gin"
-import "github.com/RoturTW/originFSKit/go"
+
+object clients = {}
 
 def main() (
     
     r := gin.Default()
 
-    r.Use(requireAuth)
+    r.LoadHTMLGlob("templates/*")
+    r.Static("/static", "./static")
 
-    r.GET("/health", health)
+    r.GET("/", homePage)
+    r.GET("/auth", authPage)
+    r.GET("/storage", storagePage)
+    r.POST("/logout", handleLogout)
+
+    api := r.Group("/api")
+    api.GET("/health", handleHealth)
+    api.GET("/notes", requireAuth, handleListNotes)
+    api.GET("/notes/all", requireAuth, handleGetAllNotesWithContent)
+
+    api.POST("/note", requireAuth, handleCreateNote)
+    api.DELETE("/note", requireAuth, handleDeleteNote)
+    api.PUT("/note", requireAuth, handleRenameNote)
+    api.GET("/note", requireAuth, handleReadNote)
+
+    api.PUT("/tags", requireAuth, handleUpdateTags)
+    api.GET("/tags", requireAuth, handleGetAllTags)
+    api.GET("/notes/filter", requireAuth, handleFilterNotesByTags)
+
+    r.Run(":8080")
 )

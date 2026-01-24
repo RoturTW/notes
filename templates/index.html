@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>roturNotes</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body>
+{{template "nav" .}}
+    <main class="app-main">
+        {{if .Authenticated}}
+            {{if .Notes}}
+                <div class="floating-controls" id="floating-controls">
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="Search notes and tags..." />
+                        <button id="filter-toggle-btn" class="filter-toggle-btn" title="Toggle filters">
+                            <i data-lucide="filter" class="filter-icon"></i>
+                        </button>
+                        <button id="clear-all-filters" class="clear-filters-btn" style="display: none;" title="Clear all filters">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <div class="filter-panel" id="filter-panel" style="display: none;">
+                        <div class="filter-header">
+                            <span>Filter by tags</span>
+                        </div>
+                        <div class="filter-tags" id="filter-tags">
+                            <!-- Tags will be populated here -->
+                        </div>
+                        <div class="no-tags-found" id="no-tags-found" style="display: none;">
+                            <i data-lucide="tag"></i>
+                            <p>No tags found</p>
+                        </div>
+                    </div>
+                    <button class="new-note-btn" id="new-note-btn">
+                        <i data-lucide="plus"></i>
+                    </button>
+                </div>
+                
+                <div id="note-list" class="note-list">
+                    {{range .Notes}}
+                    <div class="note-card" data-title="{{.title}}">
+                        <div class="note-title">{{.title}}</div>
+                        <div class="note-content">{{.preview}}</div>
+                        {{if .tags}}
+                        <div class="note-tags">
+                            {{range .tags}}
+                            <span class="tag">{{.}}</span>
+                            {{end}}
+                        </div>
+                        {{end}}
+                        <div class="note-actions">
+                            <button class="action-btn edit-btn" title="Edit">
+                                <i data-lucide="edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Delete">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+            {{else}}
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i data-lucide="file-plus"></i>
+                    </div>
+                    <p>No notes yet. Create your first note above!</p>
+                </div>
+            {{end}}
+        {{else}}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i data-lucide="log-in"></i>
+                </div>
+                <p>Please authenticate to view and create notes.</p>
+            </div>
+        {{end}}
+    </main>
+
+    <div id="edit-modal" class="modal-overlay" style="display: none;">
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <input type="text" id="edit-note-title" placeholder="Note title" maxlength="100">
+            </div>
+            <div class="modal-body">
+                <textarea id="edit-note-content" placeholder="Start writing..."></textarea>
+                <div class="tags-capsule">
+                    <button type="button" class="tags-capsule-toggle" id="edit-tags-capsule-toggle">
+                        <span class="tags-capsule-text">Tags</span>
+                        <span class="tags-capsule-count">0</span>
+                        <i data-lucide="chevron-down" class="tags-capsule-arrow"></i>
+                    </button>
+                    <div class="tags-capsule-menu" id="edit-tags-capsule-menu">
+                        <div class="tags-section">
+                            <div class="tags-section-header">Current Tags</div>
+                            <div class="tags-list current-tags" id="edit-current-tags">
+                                <div class="empty-tags-message">No tags selected</div>
+                            </div>
+                        </div>
+                        <div class="tags-section">
+                            <div class="tags-section-header">All Tags</div>
+                            <div class="tags-list all-tags" id="edit-all-tags">
+                                <div class="tag-pill" data-tag="personal" style="--tag-color: #8ab4f8;">Personal</div>
+                                <div class="tag-pill" data-tag="work" style="--tag-color: #81c995;">Work</div>
+                                <div class="tag-pill" data-tag="ideas" style="--tag-color: #f28b82;">Ideas</div>
+                                <div class="tag-pill" data-tag="todo" style="--tag-color: #fbbc04;">Todo</div>
+                                <div class="tag-pill" data-tag="important" style="--tag-color: #ea4335;">Important</div>
+                                <div class="tag-pill" data-tag="project" style="--tag-color: #9333ea;">Project</div>
+                            </div>
+                            <div class="add-tag-container">
+                                <input type="text" class="add-tag-input" id="edit-add-tag-input" placeholder="Add new tag...">
+                                <button type="button" class="add-tag-btn" id="edit-add-tag-btn">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-info">
+                    <span id="char-count">0 characters</span>
+                </div>
+                <div class="modal-actions">
+                    <button id="close-modal-btn" class="btn secondary">Cancel</button>
+                    <button id="update-note-btn" class="btn primary">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/scripts/app.js"></script>
+    {{if .Authenticated}}
+    <script>
+        document.getElementById('logout-btn').addEventListener('click', async function() {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.reload();
+            }
+        });
+    </script>
+    {{end}}
+</body>
+
+</html>

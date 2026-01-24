@@ -1,0 +1,246 @@
+string notesDir = "/application data/notes@rotur"
+
+def isValidTitle(string title) boolean (
+    if title.strip() == "" (
+        return false
+    )
+    
+    for i title.len (
+        string char = title[i].toStr()
+        number ord = char.ord()
+        if ord < 32 or ord > 126 (
+            return false
+        )
+    )
+    
+    return true
+)
+
+def writeNote(string token, string title, string content) boolean (
+    if !isValidTitle(title) (
+        return false
+    )
+    
+    client := getClient(token)
+
+    string path = notesDir ++ "/" ++ title ++ ".txt"
+
+    any err = null
+
+    if client.Exists(path) (
+        err = client.WriteFile(path, content)
+    ) else (
+        err = client.CreateFile(path, content)
+    )
+
+    client.Commit()
+
+    return err == null
+)
+
+def listNotes(string token) array (
+    client := getClient(token)
+
+    array dir = client.ListDir(notesDir)
+
+    array notes = []
+    for i dir.len (
+        if dir[i].toStr().endsWith(".txt") (
+            notes.append(dir[i].trim(1, -5))
+        )
+    )
+
+    return notes
+)
+
+def noteExists(string token, string title) boolean (
+    if !isValidTitle(title) (
+        return false
+    )
+    
+    client := getClient(token)
+    string path = notesDir ++ "/" ++ title ++ ".txt"
+    return client.Exists(path)
+)
+
+def readNote(string token, string title) string (
+    if !isValidTitle(title) (
+        return ""
+    )
+    
+    client := getClient(token)
+    string path = notesDir ++ "/" ++ title ++ ".txt"
+
+    file := client.ReadFileContent(path).toArray()
+    if file[2] != null (
+        return ""
+    )
+    return file[1].assert(string)
+)
+
+def deleteNote(string token, string title) boolean (
+    if !isValidTitle(title) (
+        return false
+    )
+    
+    client := getClient(token)
+    string path = notesDir ++ "/" ++ title ++ ".txt"
+    any err = client.Remove(path)
+    if err == null (
+        client.Commit()
+        return true
+    )
+    return false
+)
+
+def renameNote(string token, string oldTitle, string newTitle) boolean (
+    if !isValidTitle(oldTitle) or !isValidTitle(newTitle) (
+        return false
+    )
+    
+    client := getClient(token)
+    string path = notesDir ++ "/" ++ oldTitle ++ ".txt"
+    string newPath = notesDir ++ "/" ++ newTitle ++ ".txt"
+    any err = client.Rename(path, newPath)
+    
+    string tagsPath = notesDir ++ "/tags.json"
+    if client.Exists(tagsPath) (
+        object allTags = readAllTags(token)
+        
+        if allTags.contains(oldTitle) (
+            allTags[newTitle] = allTags[oldTitle]
+            allTags.delete(oldTitle)
+            writeAllTags(token, allTags)
+        )
+    )
+    
+    if err == null (
+        client.Commit()
+        return true
+    )
+    return false
+)
+
+def writeAllTags(string token, object allTags) boolean (
+    client := getClient(token)
+    string path = notesDir ++ "/tags.json"
+    
+    string json = allTags.JsonStringify()
+    
+    any err = null
+    if client.Exists(path) (
+        err = client.WriteFile(path, json)
+    ) else (
+        err = client.CreateFile(path, json)
+    )
+    
+    client.Commit()
+    return err == null
+)
+
+def readAllTags(string token) object (
+    client := getClient(token)
+    string path = notesDir ++ "/tags.json"
+    
+    if !client.Exists(path) (
+        return {}
+    )
+    
+    file := client.ReadFileContent(path).toArray()
+    if file[2] != null (
+        return {}
+    )
+    
+    string json = file[1].assert(string)
+    any parsed = json.JsonParse()
+    
+    if typeof(parsed) == "array" (
+        client.Remove(path)
+        client.Commit()
+        return {}
+    )
+    
+    return parsed.assert(object)
+)
+
+def writeTags(string token, string title, string[] tags) boolean (
+    object allTags = readAllTags(token)
+    allTags[title] = tags
+    return writeAllTags(token, allTags)
+)
+
+def readTags(string token, string title) array (
+    object allTags = readAllTags(token)
+    
+    if allTags.contains(title) (
+        return allTags[title].assert(array)
+    )
+    
+    return []
+)
+
+def deleteTags(string token, string title) boolean (
+    object allTags = readAllTags(token)
+    
+    if allTags.contains(title) (
+        allTags.delete(title)
+    )
+    
+    return writeAllTags(token, allTags)
+)
+
+def getAllTags(string token) array (
+    object allTags = readAllTags(token)
+    array uniqueTags = []
+    object tagSet = {}
+    
+    array titles = allTags.getKeys()
+    for i titles.len (
+        string title = titles[i].toStr()
+        array tags = allTags[title].assert(array)
+        for j tags.len (
+            string tag = tags[j].toStr()
+            if !tagSet.contains(tag) (
+                tagSet[tag] = true
+                uniqueTags.append(tag)
+            )
+        )
+    )
+    
+    return uniqueTags
+)
+
+def filterNotesByTags(string token, string[] filterTags) array (
+    object allTags = readAllTags(token)
+    array filteredNotes = []
+    
+    array notes = listNotes(token)
+    for i notes.len (
+        string title = notes[i].toStr()
+        array noteTags = []
+        
+        if allTags.contains(title) (
+            noteTags = allTags[title]
+        )
+        
+        boolean matches = false
+        for j filterTags.len (
+            string filterTag = filterTags[j].toStr()
+            for k noteTags.len (
+                if noteTags[k].toStr() == filterTag (
+                    matches = true
+                    break
+                )
+            )
+            if matches (
+                break
+            )
+        )
+        
+        if matches (
+            filteredNotes.append(title)
+        )
+    )
+    
+    return filteredNotes
+)

@@ -53,6 +53,34 @@ def listNotes(string token) array (
     return notes
 )
 
+def listNotesWithMetadata(string token) array (
+    client := getClient(token)
+
+    array dir = client.ListDir(notesDir)
+
+    array notes = []
+    for i dir.len (
+        if dir[i].toStr().endsWith(".txt") (
+            string title = dir[i].trim(1, -5)
+            string path = notesDir ++ "/" ++ dir[i].toStr()
+            
+            file := client.ReadFile(path).toArray()
+            if file[2] == null (
+                number created = file[1][IdxCreated].toNum()
+                number edited = file[1][IdxEdited].toNum()
+                
+                notes.append({
+                    title: title,
+                    created: created,
+                    edited: edited
+                })
+            )
+        )
+    )
+
+    return notes
+)
+
 def noteExists(string token, string title) boolean (
     if !isValidTitle(title) (
         return false
@@ -160,10 +188,11 @@ def readAllTags(string token) object (
         return {}
     )
     
+    log parsed.toStr()
     return parsed.assert(object)
 )
 
-def writeTags(string token, string title, string[] tags) boolean (
+def writeTags(string token, string title, array tags) boolean (
     object allTags = readAllTags(token)
     allTags[title] = tags
     return writeAllTags(token, allTags)
@@ -210,7 +239,7 @@ def getAllTags(string token) array (
     return uniqueTags
 )
 
-def filterNotesByTags(string token, string[] filterTags) array (
+def filterNotesByTags(string token, array filterTags) array (
     object allTags = readAllTags(token)
     array filteredNotes = []
     

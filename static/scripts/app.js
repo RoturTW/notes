@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModalBtn = document.getElementById('close-modal-btn');
     const charCount = document.getElementById('char-count');
 
-    // New search and filter elements
     const searchInput = document.getElementById('search-input');
     const filterToggleBtn = document.getElementById('filter-toggle-btn');
     const filterPanel = document.getElementById('filter-panel');
@@ -17,7 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const noTagsFound = document.getElementById('no-tags-found');
     const floatingControls = document.getElementById('floating-controls');
 
-    // Filter state
     let activeFilters = new Set();
     let allTagsWithCounts = new Map();
     let isFilterPanelOpen = false;
@@ -27,7 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const avatarEl = document.getElementById('avatar');
     const logoutBtn = document.getElementById('logout-btn');
 
-    // Modal tags capsule elements
     const editTagsCapsuleToggle = document.getElementById('edit-tags-capsule-toggle');
     const editTagsCapsuleMenu = document.getElementById('edit-tags-capsule-menu');
     const editTagsCapsuleCount = document.querySelector('#edit-tags-capsule-toggle .tags-capsule-count');
@@ -36,14 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const editAddTagInput = document.getElementById('edit-add-tag-input');
     const editAddTagBtn = document.getElementById('edit-add-tag-btn');
 
-    // Tag management
     let editCurrentTags = [];
     let allAvailableTags = new Set();
 
-    // Preset tags
     const presetTags = ['personal', 'work', 'ideas', 'todo', 'important', 'project'];
 
-    // Generate color for custom tags
     function getTagColor(tagName) {
         const presetColors = {
             'personal': '#8ab4f8',
@@ -58,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return presetColors[tagName.toLowerCase()];
         }
 
-        // Generate color based on hash of tag name
         let hash = 0;
         for (let i = 0; i < tagName.length; i++) {
             hash = tagName.charCodeAt(i) + ((hash << 5) - hash);
@@ -67,7 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return `hsl(${hue}, 70%, 60%)`;
     }
 
-    // Create tag pill element
     function createTagPill(tagName) {
         const pill = document.createElement('div');
         pill.className = 'tag-pill';
@@ -77,11 +69,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return pill;
     }
 
-    // Initialize all tags in a capsule
     function initializeAllTags(allTagsElement) {
         allTagsElement.innerHTML = '';
 
-        // Add all available tags (preset + user tags)
         const allTags = [...new Set([...presetTags, ...allAvailableTags])];
         allTags.forEach(tagName => {
             const pill = createTagPill(tagName);
@@ -89,19 +79,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Update tag count display
     function updateTagCount(countElement, count) {
         countElement.textContent = count;
     }
 
-    // Update current tags display
     function updateCurrentTagsDisplay(currentTagsElement, tagsArray, countElement) {
         if (tagsArray.length === 0) {
             if (!currentTagsElement.querySelector('.empty-tags-message')) {
                 currentTagsElement.innerHTML = '<div class="empty-tags-message">No tags selected</div>';
             }
         } else {
-            // Remove empty message if it exists
+
             const emptyMessage = currentTagsElement.querySelector('.empty-tags-message');
             if (emptyMessage) {
                 emptyMessage.remove();
@@ -110,7 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTagCount(countElement, tagsArray.length);
     }
 
-    // Move tag between sections
     function moveTag(pill, fromList, toList, tagsArray, isAdding = true) {
         const tagName = pill.dataset.tag;
 
@@ -128,17 +115,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Setup capsule functionality
     function setupCapsule(toggle, menu, countElement, currentTagsElement, allTagsElement, addInput, addBtn, tagsArray) {
-        // Initialize with all available tags
+
         initializeAllTags(allTagsElement);
 
-        // Toggle capsule
         toggle.addEventListener('click', (e) => {
             e.stopPropagation();
             const isOpen = menu.parentElement.classList.contains('open');
 
-            // Close all other capsules
             document.querySelectorAll('.tags-capsule.open').forEach(capsule => {
                 capsule.classList.remove('open');
             });
@@ -149,14 +133,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Close capsule when clicking outside
         document.addEventListener('click', (e) => {
             if (!menu.parentElement.contains(e.target)) {
                 menu.parentElement.classList.remove('open');
             }
         });
 
-        // Handle tag clicks in current tags (move to all tags)
         currentTagsElement.addEventListener('click', (e) => {
             if (e.target.classList.contains('tag-pill')) {
                 e.stopPropagation();
@@ -165,7 +147,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Handle tag clicks in all tags (move to current tags)
         allTagsElement.addEventListener('click', (e) => {
             if (e.target.classList.contains('tag-pill')) {
                 e.stopPropagation();
@@ -174,21 +155,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Handle adding new tags
         const addNewTag = () => {
             const tagName = addInput.value.trim();
             if (tagName && !tagsArray.includes(tagName)) {
-                // Add to global tag set
+
                 allAvailableTags.add(tagName);
 
-                // Check if tag already exists in all tags
                 let existingPill = allTagsElement.querySelector(`[data-tag="${tagName}"]`);
                 if (!existingPill) {
                     existingPill = createTagPill(tagName);
                     allTagsElement.appendChild(existingPill);
                 }
 
-                // Move to current tags
                 moveTag(existingPill, allTagsElement, currentTagsElement, tagsArray, true);
                 updateCurrentTagsDisplay(currentTagsElement, tagsArray, countElement);
                 addInput.value = '';
@@ -205,24 +183,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Set tags from array
     function setTags(tagsArray, currentTagsElement, allTagsElement, countElement) {
-        // Clear current tags first
+
         currentTagsElement.innerHTML = '';
 
-        // Re-initialize all tags
         initializeAllTags(allTagsElement);
 
-        // Move selected tags to current tags
         tagsArray.filter(tag => tag && tag.trim() !== '').forEach(tagName => {
             let pill = allTagsElement.querySelector(`[data-tag="${tagName}"]`);
             let pillForCurrentTags;
 
             if (!pill) {
-                // Create pill if it doesn't exist (for custom tags)
+
                 pillForCurrentTags = createTagPill(tagName);
             } else {
-                // Remove from all tags and move to current tags
+
                 pillForCurrentTags = pill;
                 pill.remove();
             }
@@ -232,7 +207,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCurrentTagsDisplay(currentTagsElement, tagsArray, countElement);
     }
 
-    // Get username from cookie
     const getUsername = () => {
         const cookies = document.cookie.split(';');
         for (let cookie of cookies) {
@@ -297,7 +271,8 @@ document.addEventListener('DOMContentLoaded', () => {
         },
 
         async createNote(title, content, tags = []) {
-            const tagsParam = tags.length > 0 ? `&tags=${encodeURIComponent(tags.join(','))}` : '';
+            const validTags = tags.filter(tag => tag && tag.trim() !== '');
+            const tagsParam = validTags.length > 0 ? `&tags=${encodeURIComponent(validTags.join(','))}` : '';
             const res = await fetch(`${this.baseUrl}/note?auth=${this.getToken()}&title=${encodeURIComponent(title)}&content=${encodeURIComponent(content)}${tagsParam}`, {
                 method: 'POST'
             });
@@ -331,7 +306,8 @@ document.addEventListener('DOMContentLoaded', () => {
         },
 
         async updateTags(title, tags) {
-            const tagsParam = tags.length > 0 ? `&tags=${encodeURIComponent(tags.join(','))}` : '&tags=';
+            const validTags = tags.filter(tag => tag && tag.trim() !== '');
+            const tagsParam = validTags.length > 0 ? `&tags=${encodeURIComponent(validTags.join(','))}` : '&tags=';
             const res = await fetch(`${this.baseUrl}/tags?auth=${this.getToken()}&title=${encodeURIComponent(title)}${tagsParam}`, {
                 method: 'PUT'
             });
@@ -346,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`${this.baseUrl}/tags?auth=${this.getToken()}`);
             if (!res.ok) throw new Error('Failed to fetch tags');
             const data = await res.json();
-            // Update global available tags
+
             if (data.tags) {
                 data.tags.filter(tag => tag && tag.trim() !== '').forEach(tag => allAvailableTags.add(tag));
             }
@@ -421,7 +397,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     try {
                         await api.deleteNote(title);
                         card.style.animation = 'fadeOut 0.3s ease';
-                        setTimeout(() => card.remove(), 300);
+                        setTimeout(() => {
+                            card.remove();
+
+                            ui.renderFilterTags();
+                        }, 300);
                     } catch (error) {
                         console.error('Error deleting note:', error);
                         alert(error.message || 'Failed to delete note.');
@@ -436,7 +416,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card.appendChild(tagsEl);
             card.appendChild(actionsEl);
 
-            // Initialize Lucide icons for this card
             setTimeout(() => lucide.createIcons(), 0);
 
             card.addEventListener('click', async () => {
@@ -464,13 +443,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     tagElements.forEach(tagEl => {
                         const tagName = tagEl.textContent;
                         tagEl.style.setProperty('--tag-color', getTagColor(tagName));
-                        tagEl.addEventListener('click', (e) => {
+
+                        const newTagEl = tagEl.cloneNode(true);
+                        tagEl.replaceWith(newTagEl);
+
+                        newTagEl.addEventListener('click', (e) => {
                             e.stopPropagation();
                             this.filterByTag(tagName);
                         });
                     });
 
-                    card.addEventListener('click', async () => {
+                    const newCard = card.cloneNode(true);
+                    card.replaceWith(newCard);
+
+                    newCard.addEventListener('click', async () => {
                         try {
                             const noteData = await api.getNoteContent(title);
                             modal.show(title, noteData.content, noteData.tags || []);
@@ -480,43 +466,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     });
 
-                    // Always ensure delete button has proper event listener
-                    let deleteBtn = card.querySelector('.delete-btn');
-                    if (!deleteBtn) {
-                        const actionsEl = document.createElement('div');
-                        actionsEl.classList.add('note-actions');
-
-                        deleteBtn = document.createElement('button');
-                        deleteBtn.classList.add('action-btn', 'delete-btn');
-                        deleteBtn.innerHTML = `<i data-lucide="trash-2"></i>`;
-                        actionsEl.appendChild(deleteBtn);
-                        card.appendChild(actionsEl);
+                    const deleteBtn = newCard.querySelector('.delete-btn');
+                    if (deleteBtn) {
+                        deleteBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            if (confirm(`Delete "${title}"?`)) {
+                                try {
+                                    await api.deleteNote(title);
+                                    newCard.style.animation = 'fadeOut 0.3s ease';
+                                    setTimeout(() => {
+                                        newCard.remove();
+                                        ui.renderFilterTags();
+                                    }, 300);
+                                } catch (error) {
+                                    console.error('Error deleting note:', error);
+                                    alert(error.message || 'Failed to delete note.');
+                                }
+                            }
+                        });
                     }
 
-                    // Remove existing listeners and add new one
-                    deleteBtn.replaceWith(deleteBtn.cloneNode(true));
-                    const newDeleteBtn = card.querySelector('.delete-btn');
-                    newDeleteBtn.addEventListener('click', async (e) => {
-                        e.stopPropagation();
-                        if (confirm(`Delete "${title}"?`)) {
-                            try {
-                                await api.deleteNote(title);
-                                card.style.animation = 'fadeOut 0.3s ease';
-                                setTimeout(() => card.remove(), 300);
-                            } catch (error) {
-                                console.error('Error deleting note:', error);
-                                alert(error.message || 'Failed to delete note.');
-                            }
-                        }
-                    });
-
-                    // Always ensure edit button has proper event listener
-                    let editBtn = card.querySelector('.edit-btn');
+                    const editBtn = newCard.querySelector('.edit-btn');
                     if (editBtn) {
-                        // Remove existing listeners and add new one
-                        editBtn.replaceWith(editBtn.cloneNode(true));
-                        const newEditBtn = card.querySelector('.edit-btn');
-                        newEditBtn.addEventListener('click', async (e) => {
+                        editBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
                             try {
                                 const noteData = await api.getNoteContent(title);
@@ -527,6 +499,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         });
                     }
+
+                    lucide.createIcons();
                 });
                 return;
             }
@@ -537,16 +511,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             filterTags.innerHTML = '';
 
-            const filteredTags = await api.getAllTags()
+            const filteredTags = await api.getAllTags();
 
             if (filteredTags.length === 0) {
                 filterTags.style.display = 'none';
-                noTagsFound.style.display = 'block';
+                if (noTagsFound) noTagsFound.style.display = 'block';
                 return;
             }
 
             filterTags.style.display = 'flex';
-            noTagsFound.style.display = 'none';
+            if (noTagsFound) noTagsFound.style.display = 'none';
 
             filteredTags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
                 const tagEl = document.createElement('div');
@@ -558,9 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tagEl.classList.add('active');
                 }
 
-                tagEl.innerHTML = `
-                    <span>${tag}</span>
-                `;
+                tagEl.innerHTML = `<span>${tag}</span>`;
 
                 tagEl.addEventListener('click', () => this.toggleFilter(tag));
                 filterTags.appendChild(tagEl);
@@ -579,23 +551,23 @@ document.addEventListener('DOMContentLoaded', () => {
         },
 
         updateFilterUI() {
-            // Update tag states
-            const tagElements = filterTags.querySelectorAll('.filter-tag');
-            tagElements.forEach(tagEl => {
-                const tag = tagEl.dataset.tag;
-                if (activeFilters.has(tag)) {
-                    tagEl.classList.add('active');
-                } else {
-                    tagEl.classList.remove('active');
-                }
-            });
 
-            // Update clear button visibility
+            if (filterTags) {
+                const tagElements = filterTags.querySelectorAll('.filter-tag');
+                tagElements.forEach(tagEl => {
+                    const tag = tagEl.dataset.tag;
+                    if (activeFilters.has(tag)) {
+                        tagEl.classList.add('active');
+                    } else {
+                        tagEl.classList.remove('active');
+                    }
+                });
+            }
+
             if (clearAllFiltersBtn) {
                 clearAllFiltersBtn.style.display = activeFilters.size > 0 ? 'flex' : 'none';
             }
 
-            // Update search bar state
             const searchBars = document.querySelectorAll('.search-bar');
             searchBars.forEach(bar => {
                 if (activeFilters.size > 0) {
@@ -605,7 +577,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            // Update filter toggle button state
             if (filterToggleBtn) {
                 filterToggleBtn.classList.toggle('active', isFilterPanelOpen);
             }
@@ -613,11 +584,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         toggleFilterPanel() {
             isFilterPanelOpen = !isFilterPanelOpen;
-            
+
             if (filterPanel) {
                 filterPanel.style.display = isFilterPanelOpen ? 'block' : 'none';
             }
-            
+
             this.updateFilterUI();
         },
 
@@ -628,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const term = searchTerm.toLowerCase().trim();
 
             if (term === '') {
-                // If no search term, just apply tag filters
+
                 this.applyFilters();
                 return;
             }
@@ -643,7 +614,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     content.includes(term) ||
                     tags.some(tag => tag.includes(term));
 
-                // Also check tag filters if active
                 let matchesTagFilter = true;
                 if (activeFilters.size > 0) {
                     const cardTags = Array.from(tagElements).map(tagEl => tagEl.textContent);
@@ -669,7 +639,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cardTags = Array.from(tagElements).map(tagEl => tagEl.textContent);
                 const tags = Array.from(tagElements).map(tagEl => tagEl.textContent.toLowerCase());
 
-                // Check tag filter
                 let matchesTagFilter = true;
                 if (activeFilters.size > 0) {
                     matchesTagFilter = Array.from(activeFilters).some(filterTag =>
@@ -677,7 +646,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     );
                 }
 
-                // Check search filter
                 let matchesSearch = true;
                 if (searchTerm !== '') {
                     matchesSearch = title.includes(searchTerm) ||
@@ -698,9 +666,13 @@ document.addEventListener('DOMContentLoaded', () => {
         filterByTag(tag) {
             if (!filterTags) return;
 
-            // Add tag to active filters if not already active
             if (!activeFilters.has(tag)) {
                 activeFilters.add(tag);
+            }
+
+            if (!isFilterPanelOpen && filterPanel) {
+                isFilterPanelOpen = true;
+                filterPanel.style.display = 'block';
             }
 
             this.updateFilterUI();
@@ -710,12 +682,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const modal = {
         showNew() {
-            originalTitle = null; // Indicates this is a new note
+            originalTitle = null; 
+
             editNoteTitleInput.value = '';
             editNoteContentInput.value = '';
             editNoteContentInput.defaultValue = '';
+
             editCurrentTags.length = 0;
             setTags(editCurrentTags, editCurrentTagsList, editAllTagsList, editTagsCapsuleCount);
+
             this.updateCharCount();
             editModal.style.display = 'flex';
             setTimeout(() => editNoteTitleInput.focus(), 100);
@@ -726,25 +701,36 @@ document.addEventListener('DOMContentLoaded', () => {
             editNoteTitleInput.value = title;
             editNoteContentInput.value = content;
             editNoteContentInput.defaultValue = content;
-            editCurrentTags = [...tags];
+
+            editCurrentTags.length = 0;
+            tags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
+                editCurrentTags.push(tag);
+                allAvailableTags.add(tag);
+            });
+
             setTags(editCurrentTags, editCurrentTagsList, editAllTagsList, editTagsCapsuleCount);
             this.updateCharCount();
             editModal.style.display = 'flex';
             setTimeout(() => editNoteContentInput.focus(), 100);
         },
+
         hide() {
             editModal.style.display = 'none';
-            editCurrentTags.length = 0; // Clear the tags array
+            editCurrentTags.length = 0; 
+
             setTags(editCurrentTags, editCurrentTagsList, editAllTagsList, editTagsCapsuleCount);
         },
+
         updateCharCount() {
             const count = editNoteContentInput.value.length;
             charCount.textContent = `${count} character${count !== 1 ? 's' : ''}`;
         },
+
         async handleUpdate() {
+
+            const newTags = [...editCurrentTags].filter(tag => tag && tag.trim() !== '');
             const newTitle = editNoteTitleInput.value.trim();
             const newContent = editNoteContentInput.value.trim();
-            const newTags = [...editCurrentTags];
 
             if (!newTitle) {
                 alert('Title cannot be empty.');
@@ -753,10 +739,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 if (originalTitle === null) {
-                    // This is a new note
+
                     await api.createNote(newTitle, newContent, newTags);
 
-                    // Add the new note to the UI
                     const noteData = await api.getNoteContent(newTitle);
                     const newCard = ui.createNoteCard(newTitle, noteData.content, noteData.tags || []);
 
@@ -766,7 +751,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     noteList.prepend(newCard);
                     lucide.createIcons();
 
-                    // Check if note should be hidden based on active filters
                     if (activeFilters.size > 0) {
                         const noteMatchesFilter = Array.from(activeFilters).some(filterTag =>
                             (noteData.tags || []).includes(filterTag)
@@ -776,7 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 } else {
-                    // This is an existing note being updated
+
                     const titleChanged = newTitle !== originalTitle;
                     const contentChanged = newContent !== editNoteContentInput.defaultValue;
 
@@ -803,7 +787,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (tagsEl) {
                             tagsEl.innerHTML = '';
                             if (newTags && newTags.length > 0) {
-                                newTags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
+                                newTags.forEach(tag => {
                                     const tagEl = document.createElement('span');
                                     tagEl.classList.add('tag');
                                     tagEl.style.setProperty('--tag-color', getTagColor(tag));
@@ -816,10 +800,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                 });
                             }
                         } else if (newTags && newTags.length > 0) {
-                            // Create tags element if it doesn't exist
+
                             const newTagsEl = document.createElement('div');
                             newTagsEl.classList.add('note-tags');
-                            newTags.filter(tag => tag && tag.trim() !== '').forEach(tag => {
+                            newTags.forEach(tag => {
                                 const tagEl = document.createElement('span');
                                 tagEl.classList.add('tag');
                                 tagEl.style.setProperty('--tag-color', getTagColor(tag));
@@ -830,15 +814,19 @@ document.addEventListener('DOMContentLoaded', () => {
                                 });
                                 newTagsEl.appendChild(tagEl);
                             });
-                            // Insert tags element before the actions div
+
                             const actionsEl = cardToUpdate.querySelector('.note-actions');
                             if (actionsEl) {
                                 cardToUpdate.insertBefore(newTagsEl, actionsEl);
                             }
                         }
 
-                        // Update click handler
-                        const newClickHandler = async () => {
+                        const newCard = cardToUpdate.cloneNode(true);
+                        cardToUpdate.replaceWith(newCard);
+
+                        const updatedCard = document.querySelector(`.note-card[data-title="${newTitle}"]`);
+
+                        updatedCard.addEventListener('click', async () => {
                             try {
                                 const noteData = await api.getNoteContent(newTitle);
                                 modal.show(newTitle, noteData.content, noteData.tags || []);
@@ -846,11 +834,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 console.error('Error loading note content:', error);
                                 modal.show(newTitle, 'Error loading content.', []);
                             }
-                        };
-
-                        cardToUpdate.replaceWith(cardToUpdate.cloneNode(true));
-                        const updatedCard = document.querySelector(`.note-card[data-title="${newTitle}"]`);
-                        updatedCard.addEventListener('click', newClickHandler);
+                        });
 
                         const deleteBtn = updatedCard.querySelector('.delete-btn');
                         if (deleteBtn) {
@@ -860,7 +844,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                     try {
                                         await api.deleteNote(newTitle);
                                         updatedCard.style.animation = 'fadeOut 0.3s ease';
-                                        setTimeout(() => updatedCard.remove(), 300);
+                                        setTimeout(() => {
+                                            updatedCard.remove();
+                                            ui.renderFilterTags();
+                                        }, 300);
                                     } catch (error) {
                                         console.error('Error deleting note:', error);
                                         alert(error.message || 'Failed to delete note.');
@@ -882,31 +869,24 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                             });
                         }
+
+                        const tagElements = updatedCard.querySelectorAll('.note-tags .tag');
+                        tagElements.forEach(tagEl => {
+                            tagEl.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                ui.filterByTag(tagEl.textContent);
+                            });
+                        });
+
+                        lucide.createIcons();
                     }
                 }
 
-                // Reload tag filter
                 await ui.renderFilterTags();
                 this.hide();
             } catch (error) {
                 console.error('Error updating note:', error);
                 alert(error.message || 'Failed to update note.');
-            }
-        },
-        async handleDelete() {
-            if (confirm(`Delete "${originalTitle}"?`)) {
-                try {
-                    await api.deleteNote(originalTitle);
-                    const cardToDelete = document.querySelector(`.note-card[data-title="${originalTitle}"]`);
-                    if (cardToDelete) {
-                        cardToDelete.remove();
-                    }
-                    await ui.loadFilterTags(); // Refresh filter tags after deletion
-                    this.hide();
-                } catch (error) {
-                    console.error('Error deleting note:', error);
-                    alert(error.message || 'Failed to delete note.');
-                }
             }
         }
     };
@@ -941,7 +921,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Initialize Lucide icons
     lucide.createIcons();
 
     if (noteList) {
@@ -953,7 +932,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setupCapsule(editTagsCapsuleToggle, editTagsCapsuleMenu, editTagsCapsuleCount, editCurrentTagsList, editAllTagsList, editAddTagInput, editAddTagBtn, editCurrentTags);
     }
 
-    // New search and filter event listeners
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
             ui.performSearch(e.target.value);

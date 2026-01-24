@@ -1320,18 +1320,11 @@ body {
 }
 
 input[type="text"]:not(.note-title-input):not(#edit-note-title) {
-    /* background: var(--bg-secondary); */
-    /* border: 1px solid var(--border-color); */
     border-radius: 6px;
     padding: 0.5rem 0.75rem;
     font-size: 1rem;
     outline: none;
     transition: all 0.2s ease;
-}
-
-input[type="text"]:not(.note-title-input):not(#edit-note-title):focus {
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.1);
 }
 
 /* Floating Controls - Responsive Layout */

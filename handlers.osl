@@ -13,6 +13,16 @@ def handleListNotes(*gin.Context c) (
     c.JSON(200, { notes: listNotes(token) })
 )
 
+def handleListNotesWithMetadata(*gin.Context c) (
+    string token = c.MustGet("auth")
+
+    array notes = listNotesWithMetadata(token)
+    
+    notes.sortBy("edited")
+
+    c.JSON(200, { notes: notes })
+)
+
 def handleGetAllNotesWithContent(*gin.Context c) (
     string token = c.MustGet("auth")
 
@@ -59,8 +69,8 @@ def handleCreateNote(*gin.Context c) (
         return
     )
     
-    if ok and tagsStr != "" (
-        string[] tags = tagsStr.split(",")
+    if tagsStr != "" (
+        array tags = tagsStr.split(",")
         for i tags.len (
             tags[i] = tags[i].toStr().strip()
         )
@@ -164,17 +174,22 @@ def handleUpdateTags(*gin.Context c) (
         return
     )
 
-    string[] tags = tagsStr.split(",")
-    for i tags.len (
-        tags[i] = tags[i].toStr().trim()
-    )
+    array tags = []
+    if tagsStr != "" (
+        tags = tagsStr.split(",")
+        for i tags.len (
+            tags[i] = tags[i].toStr().trim()
+        )
+        bool ok = writeTags(token, title, tags)
 
-    bool ok = writeTags(token, title, tags)
-
-    if ok (
-        c.JSON(200, { ok: true })
+        if ok (
+            c.JSON(200, { ok: true })
+        ) else (
+            c.JSON(500, { ok: false, error: "failed to update tags" })
+        )
     ) else (
-        c.JSON(500, { ok: false, error: "failed to update tags" })
+        // No tags provided, don't update existing tags
+        c.JSON(200, { ok: true })
     )
 )
 
@@ -197,7 +212,7 @@ def handleFilterNotesByTags(*gin.Context c) (
         return
     )
 
-    string[] filterTags = tagsStr.split(",")
+    array filterTags = tagsStr.split(",")
     for i filterTags.len (
         filterTags[i] = filterTags[i].toStr().trim()
     )

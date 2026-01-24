@@ -4,16 +4,21 @@ def homePage(*gin.Context c) (
     array notesData = []
     
     if token != "" (
-        array notes = listNotes(token)
+        array notes = listNotesWithMetadata(token)
+        
+        // Sort by edited time (most recent first)
+        notes = notes.sortBy("edited")
+        
         for i notes.len (
-            string content = readNote(token, notes[i].toStr())
-            array tags = readTags(token, notes[i].toStr())
+            string title = notes[i].title.assert(string)
+            string content = readNote(token, title)
+            array tags = readTags(token, title)
             string preview = content
             if len(preview) > 400 (
                 preview = preview.trim(1, 400) ++ "..."
             )
             notesData.append({
-                title: notes[i],
+                title: title,
                 content: content,
                 preview: preview,
                 tags: tags

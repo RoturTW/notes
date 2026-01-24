@@ -17,34 +17,33 @@
 {{template "nav" .}}
     <main class="app-main">
         {{if .Authenticated}}
-            {{if .Notes}}
-                <div class="floating-controls" id="floating-controls">
-                    <div class="search-bar">
-                        <input type="text" id="search-input" placeholder="Search notes and tags..." />
-                        <button id="filter-toggle-btn" class="filter-toggle-btn" title="Toggle filters">
-                            <i data-lucide="filter" class="filter-icon"></i>
-                        </button>
-                        <button id="clear-all-filters" class="clear-filters-btn" style="display: none;" title="Clear all filters">
-                            <i data-lucide="x"></i>
-                        </button>
-                    </div>
-                    <div class="filter-panel" id="filter-panel" style="display: none;">
-                        <div class="filter-header">
-                            <span>Filter by tags</span>
-                        </div>
-                        <div class="filter-tags" id="filter-tags">
-                            <!-- Tags will be populated here -->
-                        </div>
-                        <div class="no-tags-found" id="no-tags-found" style="display: none;">
-                            <i data-lucide="tag"></i>
-                            <p>No tags found</p>
-                        </div>
-                    </div>
-                    <button class="new-note-btn" id="new-note-btn">
-                        <i data-lucide="plus"></i>
+            <div class="floating-controls" id="floating-controls">
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search notes and tags..." />
+                    <button id="filter-toggle-btn" class="filter-toggle-btn" title="Toggle filters">
+                        <i data-lucide="filter" class="filter-icon"></i>
+                    </button>
+                    <button id="clear-all-filters" class="clear-filters-btn" style="display: none;" title="Clear all filters">
+                        <i data-lucide="x"></i>
                     </button>
                 </div>
-                
+                <div class="filter-panel" id="filter-panel" style="display: none;">
+                    <div class="filter-header">
+                        <span>Filter by tags</span>
+                    </div>
+                    <div class="filter-tags" id="filter-tags">
+                        <!-- Tags will be populated here -->
+                    </div>
+                    <div class="no-tags-found" id="no-tags-found" style="display: none;">
+                        <i data-lucide="tag"></i>
+                        <p>No tags found</p>
+                    </div>
+                </div>
+                <button class="new-note-btn" id="new-note-btn">
+                    <i data-lucide="plus"></i>
+                </button>
+            </div>
+            {{if .Notes}}
                 <div id="note-list" class="note-list">
                     {{range .Notes}}
                     <div class="note-card" data-title="{{.title}}">

@@ -301,7 +301,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`${this.baseUrl}/note?auth=${this.getToken()}&title=${encodeURIComponent(title)}&content=${encodeURIComponent(content)}${tagsParam}`, {
                 method: 'POST'
             });
-            if (!res.ok) throw new Error('Failed to create/update note');
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || 'Failed to create/update note');
+            }
             return (await res.json()).ok;
         },
 
@@ -309,7 +312,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`${this.baseUrl}/note?auth=${this.getToken()}&title=${encodeURIComponent(title)}`, {
                 method: 'DELETE'
             });
-            if (!res.ok) throw new Error('Failed to delete note');
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || 'Failed to delete note');
+            }
             return (await res.json()).ok;
         },
 
@@ -317,7 +323,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`${this.baseUrl}/note?auth=${this.getToken()}&oldTitle=${encodeURIComponent(oldTitle)}&newTitle=${encodeURIComponent(newTitle)}`, {
                 method: 'PUT'
             });
-            if (!res.ok) throw new Error('Failed to rename note');
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || 'Failed to rename note');
+            }
             return (await res.json()).ok;
         },
 
@@ -326,7 +335,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`${this.baseUrl}/tags?auth=${this.getToken()}&title=${encodeURIComponent(title)}${tagsParam}`, {
                 method: 'PUT'
             });
-            if (!res.ok) throw new Error('Failed to update tags');
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || 'Failed to update tags');
+            }
             return (await res.json()).ok;
         },
 
@@ -412,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         setTimeout(() => card.remove(), 300);
                     } catch (error) {
                         console.error('Error deleting note:', error);
-                        alert('Failed to delete note.');
+                        alert(error.message || 'Failed to delete note.');
                     }
                 }
             });
@@ -493,7 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 setTimeout(() => card.remove(), 300);
                             } catch (error) {
                                 console.error('Error deleting note:', error);
-                                alert('Failed to delete note.');
+                                alert(error.message || 'Failed to delete note.');
                             }
                         }
                     });
@@ -851,7 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         setTimeout(() => updatedCard.remove(), 300);
                                     } catch (error) {
                                         console.error('Error deleting note:', error);
-                                        alert('Failed to delete note.');
+                                        alert(error.message || 'Failed to delete note.');
                                     }
                                 }
                             });
@@ -878,7 +890,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.hide();
             } catch (error) {
                 console.error('Error updating note:', error);
-                alert('Failed to update note. The new title might already exist.');
+                alert(error.message || 'Failed to update note.');
             }
         },
         async handleDelete() {
@@ -893,7 +905,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     this.hide();
                 } catch (error) {
                     console.error('Error deleting note:', error);
-                    alert('Failed to delete note.');
+                    alert(error.message || 'Failed to delete note.');
                 }
             }
         }

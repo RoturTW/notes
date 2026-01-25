@@ -1060,14 +1060,13 @@ body {
     background: transparent;
     border: none;
     color: var(--text-secondary);
-    padding: 0.5rem;
+    padding: 0.7rem;
     border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s ease;
-    /* margin-left: 0.5rem; */
 }
 
 .filter-toggle-btn:hover {

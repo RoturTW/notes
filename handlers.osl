@@ -64,7 +64,7 @@ def handleCreateNote(*gin.Context c) (
     bool ok = writeNote(token, title, content)
     
     if !ok (
-        c.JSON(400, { ok: false, error: "invalid title - only letters, numbers, spaces and underscores allowed" })
+        c.JSON(400, { ok: false, error: "failed to write note" })
         c.Abort()
         return
     )

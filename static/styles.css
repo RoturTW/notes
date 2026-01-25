@@ -1061,13 +1061,13 @@ body {
     border: none;
     color: var(--text-secondary);
     padding: 0.5rem;
-    border-radius: 6px;
+    border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s ease;
-    margin-left: 0.25rem;
+    /* margin-left: 0.5rem; */
 }
 
 .filter-toggle-btn:hover {

@@ -991,9 +991,9 @@ body {
     background: var(--accent-blue);
     color: var(--bg-primary);
     border: none;
-    border-radius: 50%;
-    width: 28px;
-    height: 28px;
+    border-radius: var(--border-radius);
+    width: 35px;
+    height: 35px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1001,6 +1001,7 @@ body {
     font-weight: 600;
     font-size: 1rem;
     transition: all 0.2s ease;
+    margin-top: 1rem;
 }
 
 .add-tag-btn:hover {
@@ -1022,7 +1023,6 @@ body {
     display: flex;
     align-items: center;
     background: var(--bg-card);
-    /* border: 1px solid var(--border-color); */
     border-radius: var(--border-radius);
     padding: 0.5rem;
     box-shadow: var(--shadow-sm);
@@ -1049,6 +1049,7 @@ body {
     font-family: var(--font-family);
     font-size: 0.95rem;
     outline: none;
+    min-width: 0;
 }
 
 #search-input::placeholder {
@@ -1305,12 +1306,13 @@ body {
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     padding: 0.75rem;
-    border-radius: 6px;
+    border-radius: var(--border-radius);
     font-family: var(--font-family);
     font-size: 0.95rem;
     outline: none;
     margin-top: 1rem;
     transition: all 0.2s ease;
+    min-width: 0;
 }
 
 .modal-body input[type="text"]:focus {
@@ -1319,7 +1321,6 @@ body {
 }
 
 input[type="text"]:not(.note-title-input):not(#edit-note-title) {
-    border-radius: 6px;
     padding: 0.5rem 0.75rem;
     font-size: 1rem;
     outline: none;

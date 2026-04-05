@@ -623,6 +623,7 @@ body {
   border-radius: 8px;
   overflow: hidden;
   opacity: 0;
+  display: none;
   visibility: hidden;
   transform: translateY(-10px);
   transition: all 0.15s;
@@ -630,6 +631,7 @@ body {
 
 .tags-capsule.open .tags-capsule-menu {
   opacity: 1;
+  display: block;
   visibility: visible;
   transform: translateY(0);
 }

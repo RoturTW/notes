@@ -18,10 +18,11 @@ import "./originFSKit.go"
 import "github.com/gin-gonic/gin"
 
 object clients = {}
+string notesDir = "/application data/notes@rotur"
 
 def main() (
     
-    r := gin.Default()
+    auto r = gin.Default()
 
     r.LoadHTMLGlob("templates/*")
     r.Static("/static", "./static")
@@ -31,7 +32,7 @@ def main() (
     r.GET("/storage", storagePage)
     r.POST("/logout", handleLogout)
 
-    api := r.Group("/api")
+    auto api = r.Group("/api")
     api.GET("/health", handleHealth)
     api.GET("/notes", requireAuth, handleListNotes)
     api.GET("/notes/all", requireAuth, handleGetAllNotesWithContent)

@@ -1,24 +1,101 @@
 {{define "nav"}}
-<header class="app-header">
-    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-        <h1 style="position: absolute;">roturNotes</h1>
-        <nav>
-            <a href="/" class="nav-link {{if eq .ActivePage "notes"}}active{{end}}" style="display: none;">
-                <i data-lucide="file-text"></i>
-                Notes
-            </a>
-            
-            {{if .Authenticated}}
-            <div id="user-menu" class="hidden">
-                <h1>Welcome, <span id="username"></span></h1>
-                <img id="avatar" src="https://avatars.rotur.dev/rotur" alt="rotur avatar" />
-            </div>
-            <button id="logout-btn" class="nav-link logout-btn">
-                <i data-lucide="log-out"></i>
-                Logout
-            </button>
-            {{end}}
-        </nav>
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <a href="/" class="logo">
+      <i data-lucide="file-text"></i>
+      <span>roturNotes</span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/" class="nav-item active">
+      <i data-lucide="file-text"></i>
+      <span>Notes</span>
+    </a>
+  </nav>
+
+  {{if .Authenticated}}
+  <div class="sidebar-footer">
+    <div class="sidebar-stats">
+      <div class="sidebar-stat">
+        <i data-lucide="file-text"></i>
+        <span id="note-count">0 notes</span>
+      </div>
     </div>
-</header>
+    <div class="user-menu-wrapper">
+      <button id="user-menu-btn" class="user-info">
+        <img id="avatar" src="https://avatars.rotur.dev/{{if .Username}}{{.Username}}{{else}}default{{end}}"
+          alt="Avatar">
+        <div class="user-details">
+          <span id="username" class="username">{{if .Username}}{{.Username}}{{else}}User{{end}}</span>
+        </div>
+      </button>
+      <div id="user-dropdown" class="user-dropdown">
+        <button id="logout-btn" class="dropdown-item">
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  {{end}}
+</aside>
+
+<nav class="mobile-nav">
+  <a href="/" class="mobile-nav-item active">
+    <i data-lucide="file-text"></i>
+    <span>Notes</span>
+  </a>
+  {{if .Authenticated}}
+  <button class="mobile-nav-item" id="profile-nav-btn">
+    <img id="mobile-avatar" src="https://avatars.rotur.dev/{{if .Username}}{{.Username}}{{else}}default{{end}}"
+      alt="Avatar">
+    <span>Profile</span>
+  </button>
+  {{end}}
+</nav>
+
+<div class="mobile-search-bar">
+  <i data-lucide="search" class="search-icon"></i>
+  <input type="text" id="mobile-search-input" placeholder="Search notes...">
+</div>
+
+{{if .Authenticated}}
+<button id="mobile-add-btn" class="mobile-fab">
+  <i data-lucide="plus"></i>
+</button>
+{{end}}
+
+<div id="profile-modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Profile</h2>
+      <button class="close-btn" id="close-profile-modal">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <img id="profile-avatar-img" src="https://avatars.rotur.dev/{{if .Username}}{{.Username}}{{else}}default{{end}}"
+          alt="Avatar" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 1rem;">
+        <span id="profile-username" style="font-size: 1.25rem; font-weight: 600; display: block;">{{if
+          .Username}}{{.Username}}{{else}}User{{end}}</span>
+      </div>
+      <div class="profile-stats" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+        <div
+          style="display: flex; align-items: center; gap: 1rem; background: var(--bg-elevated); border-radius: 12px; padding: 1rem;">
+          <i data-lucide="file-text" style="width: 24px; height: 24px; color: var(--text-secondary);"></i>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-tertiary);">Total Notes</div>
+            <div id="total-notes" style="font-size: 1rem; font-weight: 600;">0</div>
+          </div>
+        </div>
+      </div>
+      <button id="profile-logout-btn" class="btn danger" style="width: 100%;">
+        <i data-lucide="log-out"></i>
+        Logout
+      </button>
+    </div>
+  </div>
+</div>
 {{end}}

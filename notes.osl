@@ -1,4 +1,3 @@
-string notesDir = "/application data/notes@rotur"
 
 def isValidTitle(string title) boolean (
     if title.strip() == "" (
@@ -21,7 +20,7 @@ def writeNote(string token, string title, string content) boolean (
         return false
     )
     
-    client := getClient(token)
+    auto client = getClient(token)
 
     string path = notesDir ++ "/" ++ title ++ ".txt"
 
@@ -39,14 +38,14 @@ def writeNote(string token, string title, string content) boolean (
 )
 
 def listNotes(string token) array (
-    client := getClient(token)
+    auto client = getClient(token)
 
     array dir = client.ListDir(notesDir)
 
     array notes = []
     for i dir.len (
         if dir[i].toStr().endsWith(".txt") (
-            notes.append(dir[i].trim(1, -5))
+            notes.append(dir[i].toStr().trim(1, -5))
         )
     )
 
@@ -54,17 +53,17 @@ def listNotes(string token) array (
 )
 
 def listNotesWithMetadata(string token) array (
-    client := getClient(token)
+    auto client = getClient(token)
 
     array dir = client.ListDir(notesDir)
 
     array notes = []
     for i dir.len (
         if dir[i].toStr().endsWith(".txt") (
-            string title = dir[i].trim(1, -5)
+            string title = dir[i].toStr().trim(1, -5)
             string path = notesDir ++ "/" ++ dir[i].toStr()
             
-            file := client.ReadFile(path).toArray()
+            auto file = client.ReadFile(path).toArray()
             if file[2] == null (
                 number created = file[1][IdxCreated].toNum()
                 number edited = file[1][IdxEdited].toNum()
@@ -86,7 +85,7 @@ def noteExists(string token, string title) boolean (
         return false
     )
     
-    client := getClient(token)
+    auto client = getClient(token)
     string path = notesDir ++ "/" ++ title ++ ".txt"
     return client.Exists(path)
 )
@@ -96,10 +95,10 @@ def readNote(string token, string title) string (
         return ""
     )
     
-    client := getClient(token)
+    auto client = getClient(token)
     string path = notesDir ++ "/" ++ title ++ ".txt"
 
-    file := client.ReadFileContent(path).toArray()
+    auto file = client.ReadFileContent(path).toArray()
     if file[2] != null (
         return ""
     )
@@ -111,7 +110,7 @@ def deleteNote(string token, string title) boolean (
         return false
     )
     
-    client := getClient(token)
+    auto client = getClient(token)
     string path = notesDir ++ "/" ++ title ++ ".txt"
     any err = client.Remove(path)
     if err == null (
@@ -126,7 +125,7 @@ def renameNote(string token, string oldTitle, string newTitle) boolean (
         return false
     )
     
-    client := getClient(token)
+    auto client = getClient(token)
     string path = notesDir ++ "/" ++ oldTitle ++ ".txt"
     string newPath = notesDir ++ "/" ++ newTitle ++ ".txt"
     any err = client.Rename(path, newPath)
@@ -150,7 +149,7 @@ def renameNote(string token, string oldTitle, string newTitle) boolean (
 )
 
 def writeAllTags(string token, object allTags) boolean (
-    client := getClient(token)
+    auto client = getClient(token)
     string path = notesDir ++ "/tags.json"
     
     string json = allTags.JsonStringify()
@@ -167,14 +166,14 @@ def writeAllTags(string token, object allTags) boolean (
 )
 
 def readAllTags(string token) object (
-    client := getClient(token)
+    auto client = getClient(token)
     string path = notesDir ++ "/tags.json"
     
     if !client.Exists(path) (
         return {}
     )
     
-    file := client.ReadFileContent(path).toArray()
+    auto file = client.ReadFileContent(path).toArray()
     if file[2] != null (
         return {}
     )
@@ -185,6 +184,10 @@ def readAllTags(string token) object (
     if typeof(parsed) == "array" (
         client.Remove(path)
         client.Commit()
+        return {}
+    )
+
+    if typeof(parsed) != "object" (
         return {}
     )
     

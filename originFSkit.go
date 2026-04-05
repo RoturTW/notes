@@ -63,7 +63,7 @@ func randomString(length int) string {
 	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	b := make([]byte, length)
 	for i := range b {
-		b[i] = charset[rand.Intn(len(charset))]
+		b[i] = charset[OSLrand.Intn(len(charset))]
 	}
 	return string(b)
 }
@@ -109,7 +109,7 @@ func (c *Client) request(method, p string, body any, out any) error {
 	q.Set("auth", c.Token)
 	u.RawQuery = q.Encode()
 
-	var r io.Reader
+	var r OSLio.Reader
 	if body != nil {
 		b, _ := json.Marshal(body)
 		r = bytes.NewReader(b)
@@ -134,7 +134,7 @@ func (c *Client) request(method, p string, body any, out any) error {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != 200 {
-		b, _ := io.ReadAll(resp.Body)
+		b, _ := OSLio.ReadAll(resp.Body)
 		return fmt.Errorf("http %d: %s", resp.StatusCode, string(b))
 	}
 

@@ -1,14 +1,15 @@
 
 def homePage(*gin.Context c) (
     string token = getCookie(c, "auth_token")
+    string username = getCookie(c, "username")
     array notesData = []
-    
+
     if token != "" (
         array notes = listNotesWithMetadata(token)
-        
+
         // Sort by edited time (most recent first)
         notes = notes.sortBy("edited")
-        
+
         for i notes.len (
             string title = notes[i].title.assert(string)
             string content = readNote(token, title)
@@ -25,11 +26,12 @@ def homePage(*gin.Context c) (
             })
         )
     )
-    
-    c.HTML(200, "index.html", { 
+
+    c.HTML(200, "index.html", {
         ActivePage: "notes",
         Notes: notesData,
-        Authenticated: token != ""
+        Authenticated: token != "",
+        Username: username
     })
 )
 
